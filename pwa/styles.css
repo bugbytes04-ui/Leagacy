@@ -559,18 +559,49 @@ table.items { width: 100%; border-collapse: collapse; table-layout: fixed; }
 @page { size: A4; margin: 8mm; }
 
 @media print {
+  /* Keep the espresso band and table headers visible — browsers strip
+     background colours by default, which made white-on-white text. */
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+  html, body {
+    background: #fff !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* 100dvh min-heights were forcing an extra blank page in preview. */
+  .app-root {
+    max-width: none !important;
+    min-height: 0 !important;
+    background: #fff !important;
+  }
+  .shell { display: block !important; min-height: 0 !important; }
+
   .topbar, .bottom-nav, .subhead, .btn, .toast, .a4-toolbar { display: none !important; }
-  .content { padding: 0; }
-  body { background: #fff; }
-  .app-root { max-width: none; }
+  .content { padding: 0 !important; }
+
   .a4-paper {
-    width: auto;
-    min-height: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    box-shadow: none;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
     font-size: 10px;
   }
-  .items-scroll { overflow: visible; }
+
+  /* Never clip the items table inside a scroll box when printing. */
+  .items-scroll { overflow: visible !important; }
+
+  /* Keep each block of the invoice on one page where possible. */
+  .company-row, .party-row, .a4-summary, .a4-bottom,
+  .items tbody tr, .items tfoot tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .a4-paper .band { break-after: avoid; page-break-after: avoid; }
+  thead { display: table-header-group; }
 }

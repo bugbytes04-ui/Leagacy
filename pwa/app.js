@@ -1417,7 +1417,13 @@
         break;
       }
       case 'save-invoice': saveInvoice(); break;
-      case 'print': window.print(); break;
+      case 'print': {
+        if (typeof window.print === 'function') window.print();
+        if (typeof window.print !== 'function' || /iPhone|iPod/i.test(navigator.userAgent)) {
+          toast('Tip: tap Share \u2b06 \u2192 Print to save as PDF');
+        }
+        break;
+      }
       case 'mark-paid': {
         const iv = db.invoices.find((x) => x.id === parseInt(el.dataset.id, 10));
         if (iv) { iv.paid = true; saveDB(); toast('Marked as paid'); renderReceipt(iv.id); }
