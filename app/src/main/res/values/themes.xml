@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.LegacyBilling" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Espresso brand bar behind the LEGACY header (light icon tint). -->
+        <item name="android:statusBarColor">#2C221E</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <!-- Warm linen window background, matches the login page. -->
+        <item name="android:windowBackground">#FAF7F2</item>
+    </style>
+</resources>

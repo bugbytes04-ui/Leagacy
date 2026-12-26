@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="linen">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#2C221E" />
+  <title>LEGACY — Wear Your Legacy | Sign In</title>
+
+  <!-- Editorial Serif & Clean UI Sans (graceful offline fallbacks: Georgia & system-ui) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Non-blocking: a plain rel=stylesheet blocks first paint until it loads
+       (or fails), which leaves a blank white screen on slow/offline devices. -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  </noscript>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & CURATED APPAREL THEMES
+       ========================================================================= */
+    :root,
+    [data-theme="linen"] {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-subtle: #F2ECE3;
+      --primary: #2C221E;
+      --primary-fg: #FAF7F2;
+      --accent: #B85D3B;
+      --accent-fg: #FFFFFF;
+      --accent-soft: rgba(184, 93, 59, 0.12);
+      --muted: #6E625C;
+      --border: #E5DCD2;
+      --header-bg: #2C221E;
+      --header-fg: #FAF7F2;
+      --header-muted: #C8BAB1;
+      --ring: rgba(184, 93, 59, 0.26);
+      --desktop-backdrop: radial-gradient(circle at 20% 20%, #EFE7DC 0%, #DDD2C3 100%);
+      --bezel-border: #251E1B;
+      --status-online: #22C55E;
+      --badge-in-bg: #E8F3EC;
+      --badge-in-fg: #1E5C3A;
+      --badge-low-bg: #FEF2E4;
+      --badge-low-fg: #9C5314;
+      --badge-out-bg: #FCEAEA;
+      --badge-out-fg: #9B2C2C;
+      --badge-db-bg: #EFEAE4;
+      --badge-db-fg: #2C221E;
+    }
+
+    [data-theme="noir"] {
+      --bg: #111111;
+      --surface: #1A1A1A;
+      --surface-subtle: #242424;
+      --primary: #F5F2EB;
+      --primary-fg: #111111;
+      --accent: #C6A87C;
+      --accent-fg: #111111;
+      --accent-soft: rgba(198, 168, 124, 0.16);
+      --muted: #9C968D;
+      --border: #2D2D2D;
+      --header-bg: #0A0A0A;
+      --header-fg: #F5F2EB;
+      --header-muted: #948E86;
+      --ring: rgba(198, 168, 124, 0.3);
+      --desktop-backdrop: radial-gradient(circle at 20% 20%, #242220 0%, #090909 100%);
+      --bezel-border: #33312E;
+      --status-online: #34D399;
+      --badge-in-bg: rgba(52, 211, 153, 0.14);
+      --badge-in-fg: #6EE7B7;
+      --badge-low-bg: rgba(251, 191, 36, 0.14);
+      --badge-low-fg: #FCD34D;
+      --badge-out-bg: rgba(248, 113, 113, 0.14);
+      --badge-out-fg: #FCA5A5;
+      --badge-db-bg: rgba(198, 168, 124, 0.16);
+      --badge-db-fg: #E2CAA2;
+    }
+
+    [data-theme="sage"] {
+      --bg: #F6F8F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #EBF0EC;
+      --primary: #1F302A;
+      --primary-fg: #F6F8F6;
+      --accent: #5B7A6B;
+      --accent-fg: #FFFFFF;
+      --accent-soft: rgba(91, 122, 107, 0.13);
+      --muted: #5C6E66;
+      --border: #DAE2DC;
+      --header-bg: #1F302A;
+      --header-fg: #F6F8F6;
+      --header-muted: #A9BDB2;
+      --ring: rgba(91, 122, 107, 0.28);
+      --desktop-backdrop: radial-gradient(circle at 20% 20%, #E6EDE8 0%, #CFDCD3 100%);
+      --bezel-border: #192621;
+      --status-online: #22C55E;
+      --badge-in-bg: #E6F2EB;
+      --badge-in-fg: #1F553A;
+      --badge-low-bg: #FDF3E6;
+      --badge-low-fg: #995817;
+      --badge-out-bg: #FCEAEA;
+      --badge-out-fg: #9B2C2C;
+      --badge-db-bg: #E8F0EC;
+      --badge-db-fg: #1F302A;
+    }
+
+    /* =========================================================================
+       2. RESET & MOBILE ERGONOMICS
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      color: var(--primary);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    button, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .font-serif {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    }
+
+    /* =========================================================================
+       3. APP SHELL (fullscreen on phones, centered device column on tablets)
+       ========================================================================= */
+    .viewport-stage {
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      transition: background 0.35s ease;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: background-color 0.3s ease, max-width 0.3s ease, border-radius 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    @media (min-width: 640px) {
+      .viewport-stage {
+        background: var(--desktop-backdrop);
+        padding: 24px 16px;
+      }
+
+      .app-shell {
+        max-width: 460px;
+        min-height: min(860px, calc(100dvh - 48px));
+        border-radius: 36px;
+        border: 1px solid var(--border);
+        box-shadow: 0 28px 64px rgba(0, 0, 0, 0.22), 0 4px 16px rgba(0, 0, 0, 0.10);
+      }
+    }
+
+    /* =========================================================================
+       4. NON-BLOCKING MOBILE TOAST
+       ========================================================================= */
+    .mobile-toast {
+      position: absolute;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 16px;
+      right: 16px;
+      z-index: 60;
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      transform: translateY(-130%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+
+    .mobile-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       5. BRAND HEADER WITH WOVEN TEXTILE TEXTURE & LOCAL STATUS PILL
+       ========================================================================= */
+    .app-header {
+      position: relative;
+      background-color: var(--header-bg);
+      color: var(--header-fg);
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 30px;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .header-pattern {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.085;
+      pointer-events: none;
+    }
+
+    .header-top-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Local Mode Status Pill */
+    .local-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--header-fg);
+      letter-spacing: 0.01em;
+    }
+
+    .local-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-online);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+      flex-shrink: 0;
+    }
+
+    /* Theme Kit Trigger Button */
+    .kit-trigger-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--header-fg);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .kit-trigger-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Brand Lockup: Stitched L Monogram + LEGACY Wordmark + Wear Your Legacy */
+    .brand-hero {
+      position: relative;
+      z-index: 2;
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .monogram-emblem {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      line-height: 1.05;
+      color: var(--header-fg);
+    }
+
+    .brand-tagline {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--header-muted);
+      margin-top: 5px;
+      font-weight: 500;
+    }
+
+    /* =========================================================================
+       6. MAIN SCROLLABLE BODY & LOGIN CARD
+       ========================================================================= */
+    .app-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 16px calc(22px + env(safe-area-inset-bottom, 0px));
+      margin-top: -16px;
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-content-inner {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* =========================================================================
+       7. ADMIN SIGN-IN HEADER & FORM CONTROLS (48px+ TARGETS, 16px FONT)
+       ========================================================================= */
+    .form-header {
+      margin-bottom: 20px;
+    }
+
+    .form-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+
+    .form-helper {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--primary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-left-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .mobile-input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      font-size: 16px; /* Prevents iOS/WebView auto-zoom */
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--primary);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.3s ease;
+    }
+
+    .mobile-input.has-left-icon {
+      padding-left: 42px;
+    }
+
+    .mobile-input::placeholder {
+      color: var(--muted);
+      opacity: 0.72;
+    }
+
+    .mobile-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--ring);
+      background: var(--surface);
+    }
+
+    .mobile-input.has-right-icon {
+      padding-right: 48px;
+    }
+
+    .input-icon-btn {
+      position: absolute;
+      right: 4px;
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .inline-error {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      background: var(--badge-out-bg);
+      color: var(--badge-out-fg);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 20px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-row span {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.12s ease, background-color 0.3s ease;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* App Footer */
+    .app-footer {
+      margin-top: auto;
+      padding-top: 18px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* =========================================================================
+       8. DRAGGABLE BOTTOM SHEET (THEME KIT)
+       ========================================================================= */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      max-height: 86%;
+      background: var(--surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      transform: translateY(105%);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+    }
+
+    .bottom-sheet.open {
+      transform: translateY(0);
+    }
+
+    .sheet-handle-area {
+      padding: 12px 0 8px;
+      display: flex;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 5px;
+      border-radius: 9999px;
+      background: var(--border);
+    }
+
+    .sheet-header {
+      padding: 4px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-subtle);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .sheet-content {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Theme Kit Components */
+    .theme-selector-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .theme-card-btn {
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--primary);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-card-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .theme-preview-dots {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: 6px;
+    }
+
+    .theme-preview-dots span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .swatch-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch-item:active {
+      transform: scale(0.97);
+    }
+
+    .swatch-color {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      flex-shrink: 0;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .token-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    /* Utility Helpers */
+    .hidden { display: none !important; }
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .spec-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 20px;
+    }
+
+    /* Spinner Animation */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="viewport-stage">
+
+    <!-- =======================================================================
+         MOBILE APP SHELL
+         ======================================================================= -->
+    <div class="app-shell" id="app-shell">
+
+      <!-- Non-Blocking Mobile Toast Notification -->
+      <div id="mobile-toast" class="mobile-toast" role="status" aria-live="polite">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" style="color: var(--accent); flex-shrink: 0;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span id="toast-text">Notification</span>
+      </div>
+
+      <!-- Brand Header with Subtle Woven Textile Texture -->
+      <header class="app-header">
+        <svg class="header-pattern" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <pattern id="legacy-weave" width="36" height="36" patternUnits="userSpaceOnUse">
+              <path d="M0 9h36M0 27h36M9 0v36M27 0v36" stroke="currentColor" stroke-width="0.6" fill="none" />
+              <path d="M0 18h18M18 0v18M18 18h18M18 18v18" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" fill="none" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#legacy-weave)" />
+        </svg>
+
+        <!-- Top Utility Row: Local Mode Status Pill & Theme Kit Button -->
+        <div class="header-top-row">
+          <div class="local-pill" aria-label="Local Mode Offline Ready">
+            <span class="local-dot" aria-hidden="true"></span>
+            <span>Local Mode &bull; Offline Ready</span>
+          </div>
+
+          <button type="button" class="kit-trigger-btn" onclick="openSheet('theme-kit')" aria-label="Open Theme Kit">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072"></path>
+            </svg>
+            <span>Theme Kit</span>
+          </button>
+        </div>
+
+        <!-- Brand Lockup: Stitched L Monogram + LEGACY + Wear Your Legacy -->
+        <div class="brand-hero">
+          <div class="monogram-emblem" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+              <!-- Outer stitched border -->
+              <rect x="3" y="3" width="26" height="26" rx="6" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 2.5" opacity="0.7" />
+              <!-- Tailored L monogram -->
+              <path d="M11.5 9.5V22.5H21.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M9.5 9.5H13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M21.5 20.5V22.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-wordmark">LEGACY</h1>
+            <p class="brand-tagline">Wear Your Legacy</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Body -->
+      <main class="app-body">
+        <div class="app-content-inner">
+          <div class="login-card">
+
+            <!-- Admin-Only Sign In Header -->
+            <div class="form-header">
+              <h2 class="form-title">Admin Sign In</h2>
+              <p class="form-helper">Enter your local credentials to continue.</p>
+            </div>
+
+            <!-- Inline Validation Error -->
+            <div id="form-error" class="inline-error hidden" role="alert">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink: 0;">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path stroke-linecap="round" d="M12 8v4m0 4h.01"></path>
+              </svg>
+              <span id="form-error-text">Please enter your username and password.</span>
+            </div>
+
+            <!-- Admin Login Form -->
+            <form id="admin-login-form" novalidate onsubmit="handleAdminLogin(event)">
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="admin-username" class="field-label">Username</label>
+                </div>
+                <div class="input-wrap">
+                  <span class="input-left-icon" aria-hidden="true">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"></path>
+                    </svg>
+                  </span>
+                  <input
+                    type="text"
+                    id="admin-username"
+                    class="mobile-input has-left-icon"
+                    placeholder="admin"
+                    autocomplete="username"
+                    autocapitalize="none"
+                    autocorrect="off"
+                    spellcheck="false"
+                    oninput="clearFormError()"
+                  />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label-row">
+                  <label for="admin-password" class="field-label">Password</label>
+                </div>
+                <div class="input-wrap">
+                  <span class="input-left-icon" aria-hidden="true">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"></path>
+                    </svg>
+                  </span>
+                  <input
+                    type="password"
+                    id="admin-password"
+                    class="mobile-input has-left-icon has-right-icon"
+                    placeholder="Enter password"
+                    autocomplete="current-password"
+                    oninput="clearFormError()"
+                  />
+                  <button type="button" class="input-icon-btn" onclick="togglePassword('admin-password', this)" aria-label="Show or hide password">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <label class="checkbox-row">
+                <input type="checkbox" id="keep-signed-in" checked />
+                <span>Keep me signed in</span>
+              </label>
+
+              <button type="submit" id="btn-sign-in" class="btn-primary">
+                <span>Sign In</span>
+              </button>
+            </form>
+
+          </div>
+
+          <footer class="app-footer">
+            LEGACY &bull; Wear Your Legacy &mdash; Local App v1.0
+          </footer>
+        </div>
+      </main>
+
+      <!-- =====================================================================
+           BOTTOM SHEET BACKDROP
+           ===================================================================== -->
+      <div id="sheet-backdrop" class="sheet-backdrop" onclick="closeSheet()"></div>
+
+      <!-- =====================================================================
+           DRAGGABLE BOTTOM SHEET: INTERACTIVE THEME KIT
+           ===================================================================== -->
+      <aside id="sheet-theme-kit" class="bottom-sheet" aria-hidden="true" aria-label="Theme Kit">
+        <div class="sheet-handle-area" data-drag-handle="theme-kit">
+          <div class="sheet-handle"></div>
+        </div>
+        <div class="sheet-header">
+          <div>
+            <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); font-weight: 600;">LEGACY Theme Kit</p>
+            <h2 id="kit-theme-title" class="font-serif" style="font-size: 20px; font-weight: 600;">Linen &amp; Espresso</h2>
+          </div>
+          <button type="button" class="sheet-close-btn" onclick="closeSheet()" aria-label="Close Theme Kit">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="sheet-content">
+          <!-- 3 Curated Apparel Themes -->
+          <div class="section-title">Select Theme</div>
+          <div class="theme-selector-row">
+            <button type="button" class="theme-card-btn active" data-theme-card="linen" onclick="setTheme('linen', true)">
+              <div class="theme-preview-dots">
+                <span style="background: #FAF7F2;"></span>
+                <span style="background: #2C221E;"></span>
+                <span style="background: #B85D3B;"></span>
+              </div>
+              <div style="font-size: 12px; font-weight: 600;">Linen</div>
+            </button>
+            <button type="button" class="theme-card-btn" data-theme-card="noir" onclick="setTheme('noir', true)">
+              <div class="theme-preview-dots">
+                <span style="background: #111111;"></span>
+                <span style="background: #F5F2EB;"></span>
+                <span style="background: #C6A87C;"></span>
+              </div>
+              <div style="font-size: 12px; font-weight: 600;">Noir</div>
+            </button>
+            <button type="button" class="theme-card-btn" data-theme-card="sage" onclick="setTheme('sage', true)">
+              <div class="theme-preview-dots">
+                <span style="background: #F6F8F6;"></span>
+                <span style="background: #1F302A;"></span>
+                <span style="background: #5B7A6B;"></span>
+              </div>
+              <div style="font-size: 12px; font-weight: 600;">Sage</div>
+            </button>
+          </div>
+
+          <!-- Interactive Color Swatches -->
+          <div class="section-title" style="display: flex; justify-content: space-between;">
+            <span>Color Swatches</span>
+            <span style="font-weight: 400; text-transform: none; letter-spacing: 0;">Tap to copy hex</span>
+          </div>
+          <div id="kit-swatches" class="swatch-grid"></div>
+
+          <!-- Typography Preview -->
+          <div class="section-title">Typography Pairing</div>
+          <div class="spec-block">
+            <p style="font-size: 11px; color: var(--muted);">Playfair Display (Georgia fallback)</p>
+            <p class="font-serif" style="font-size: 21px; margin-top: 2px; letter-spacing: 0.04em;">LEGACY &mdash; Wear Your Legacy</p>
+            <div style="height: 1px; background: var(--border); margin: 10px 0;"></div>
+            <p style="font-size: 11px; color: var(--muted);">Inter (system-ui fallback)</p>
+            <p style="font-size: 14.5px; font-weight: 600; margin-top: 2px;">Tailored Linen Overshirt &bull; SKU LGC-204</p>
+            <p style="font-size: 12.5px; color: var(--muted); margin-top: 2px;">Size M &bull; 14 units in local stock</p>
+          </div>
+
+          <!-- Local Clothing App Component Previews -->
+          <div class="section-title">Retail &amp; Inventory Badges</div>
+          <div class="spec-block">
+            <div class="chip-row">
+              <span class="status-chip" style="background: var(--badge-in-bg); color: var(--badge-in-fg);">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: currentColor;"></span>
+                In Stock
+              </span>
+              <span class="status-chip" style="background: var(--badge-low-bg); color: var(--badge-low-fg);">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: currentColor;"></span>
+                Low Stock
+              </span>
+              <span class="status-chip" style="background: var(--badge-out-bg); color: var(--badge-out-fg);">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: currentColor;"></span>
+                Out of Stock
+              </span>
+              <span class="status-chip" style="background: var(--badge-db-bg); color: var(--badge-db-fg);">
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--accent);"></span>
+                New Arrival
+              </span>
+            </div>
+          </div>
+
+          <!-- Spacing & Radius Tokens -->
+          <div class="section-title">Design Tokens</div>
+          <div class="token-grid">
+            <div class="token-box">
+              <div style="font-size: 15px; font-weight: 600; color: var(--accent);">48px+</div>
+              <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">Touch Target</div>
+            </div>
+            <div class="token-box">
+              <div style="font-size: 15px; font-weight: 600; color: var(--accent);">14 / 22px</div>
+              <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">Border Radius</div>
+            </div>
+            <div class="token-box">
+              <div style="font-size: 15px; font-weight: 600; color: var(--accent);">4 / 8pt</div>
+              <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">Spacing Scale</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div><!-- /.app-shell -->
+  </div><!-- /.viewport-stage -->
+
+  <!-- =========================================================================
+       VANILLA JAVASCRIPT (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================================= -->
+  <script>
+    /* 1. Curated Apparel Themes */
+    const THEMES = {
+      linen: {
+        name: 'Linen & Espresso',
+        swatches: [
+          { label: 'Warm Linen', hex: '#FAF7F2' },
+          { label: 'Espresso Ink', hex: '#2C221E' },
+          { label: 'Terracotta', hex: '#B85D3B' },
+          { label: 'Card Surface', hex: '#FFFFFF' },
+          { label: 'Muted Clay', hex: '#6E625C' },
+          { label: 'Border Sand', hex: '#E5DCD2' },
+        ],
+      },
+      noir: {
+        name: 'Atelier Noir',
+        swatches: [
+          { label: 'Obsidian', hex: '#111111' },
+          { label: 'Alabaster', hex: '#F5F2EB' },
+          { label: 'Champagne', hex: '#C6A87C' },
+          { label: 'Card Surface', hex: '#1A1A1A' },
+          { label: 'Muted Stone', hex: '#9C968D' },
+          { label: 'Border Slate', hex: '#2D2D2D' },
+        ],
+      },
+      sage: {
+        name: 'Sage & Cotton',
+        swatches: [
+          { label: 'Soft Cotton', hex: '#F6F8F6' },
+          { label: 'Forest Ink', hex: '#1F302A' },
+          { label: 'Muted Sage', hex: '#5B7A6B' },
+          { label: 'Card Surface', hex: '#FFFFFF' },
+          { label: 'Muted Pine', hex: '#5C6E66' },
+          { label: 'Border Mist', hex: '#DAE2DC' },
+        ],
+      },
+    };
+
+    const THEME_STORAGE_KEY = 'legacy_app_theme';
+    let activeSheetId = null;
+    let toastTimer = null;
+
+    /* 2. Live Theme Switching, Persistence & Swatch Rendering */
+    function setTheme(key, announce = false) {
+      if (!THEMES[key]) return;
+      document.documentElement.setAttribute('data-theme', key);
+      document.getElementById('kit-theme-title').textContent = THEMES[key].name;
+
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, key);
+      } catch (err) {
+        // Ignore storage errors in restricted environments
+      }
+
+      document.querySelectorAll('[data-theme-card]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-theme-card') === key);
+      });
+
+      const swatchGrid = document.getElementById('kit-swatches');
+      swatchGrid.innerHTML = THEMES[key].swatches
+        .map(
+          (s) => `
+          <button type="button" class="swatch-item" onclick="copyHex('${s.hex}', '${s.label}')">
+            <span class="swatch-color" style="background: ${s.hex};"></span>
+            <span style="min-width: 0;">
+              <span style="display: block; font-size: 12px; font-weight: 600; color: var(--primary);">${s.label}</span>
+              <span style="display: block; font-size: 11px; color: var(--muted); font-family: monospace;">${s.hex}</span>
+            </span>
+          </button>
+        `
+        )
+        .join('');
+
+      if (announce) showToast(`Theme: ${THEMES[key].name}`);
+    }
+
+    function copyHex(hex, label) {
+      const done = () => showToast(`Copied! ${label} (${hex})`);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(hex).then(done).catch(() => legacyCopy(hex, done));
+      } else {
+        legacyCopy(hex, done);
+      }
+    }
+
+    function legacyCopy(text, done) {
+      try {
+        const temp = document.createElement('input');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'absolute';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        done();
+      } catch (err) {
+        showToast(`Copy unavailable: ${text}`);
+      }
+    }
+
+    /* 3. Password Visibility Toggle */
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.style.color = isHidden ? 'var(--accent)' : 'var(--muted)';
+      input.focus();
+    }
+
+    /* 4. Inline Form Errors */
+    function showFormError(message) {
+      const box = document.getElementById('form-error');
+      document.getElementById('form-error-text').textContent = message;
+      box.classList.remove('hidden');
+    }
+
+    function clearFormError() {
+      document.getElementById('form-error').classList.add('hidden');
+    }
+
+    /* 5. Admin Login — submits through the native AndroidAuth bridge when the
+          page runs inside the LEGACY app WebView; otherwise demo preview. */
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const usernameInput = document.getElementById('admin-username');
+      const passwordInput = document.getElementById('admin-password');
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username && !password) {
+        showFormError('Please enter your username and password.');
+        usernameInput.focus();
+        return;
+      }
+      if (!username) {
+        showFormError('Please enter your admin username.');
+        usernameInput.focus();
+        return;
+      }
+      if (!password) {
+        showFormError('Please enter your password.');
+        passwordInput.focus();
+        return;
+      }
+
+      clearFormError();
+      const remember = document.getElementById('keep-signed-in').checked;
+      const btn = document.getElementById('btn-sign-in');
+
+      if (window.AndroidAuth && typeof AndroidAuth.login === 'function') {
+        setButtonLoading(btn, true, 'Signing In...');
+        try {
+          AndroidAuth.login(username, password, remember);
+        } catch (err) {
+          setButtonLoading(btn, false, 'Sign In');
+          showFormError('Sign-in is unavailable right now. Please try again.');
+        }
+      } else {
+        showToast('Demo preview — open the LEGACY app to sign in.');
+      }
+    }
+
+    /* Called natively by LoginScreen.kt after authentication resolves. */
+    function onLoginResult(ok, message) {
+      const btn = document.getElementById('btn-sign-in');
+      setButtonLoading(btn, false, 'Sign In');
+      if (ok) {
+        clearFormError();
+        showToast('Signed in — unlocking local workspace');
+      } else {
+        showFormError(message || 'Invalid username or password.');
+        document.getElementById('admin-password').value = '';
+        document.getElementById('admin-password').focus();
+      }
+    }
+
+    /* Called natively by LoginScreen.kt to restore a remembered username. */
+    function prefill(u) {
+      if (u) document.getElementById('admin-username').value = u;
+    }
+
+    /* 6. Draggable Bottom Sheet Controller */
+    function openSheet(id) {
+      closeSheet(true);
+      activeSheetId = id;
+      const sheet = document.getElementById(`sheet-${id}`);
+      const backdrop = document.getElementById('sheet-backdrop');
+      if (!sheet) return;
+      sheet.style.transform = '';
+      sheet.classList.add('open');
+      sheet.setAttribute('aria-hidden', 'false');
+      backdrop.classList.add('open');
+    }
+
+    function closeSheet(immediate = false) {
+      if (!activeSheetId) return;
+      const sheet = document.getElementById(`sheet-${activeSheetId}`);
+      const backdrop = document.getElementById('sheet-backdrop');
+      if (sheet) {
+        sheet.style.transform = '';
+        sheet.classList.remove('open');
+        sheet.setAttribute('aria-hidden', 'true');
+      }
+      if (!immediate) backdrop.classList.remove('open');
+      activeSheetId = null;
+    }
+
+    document.querySelectorAll('[data-drag-handle]').forEach((handle) => {
+      let startY = 0;
+      let deltaY = 0;
+      let dragging = false;
+      const sheet = document.getElementById(`sheet-${handle.getAttribute('data-drag-handle')}`);
+
+      handle.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        startY = e.clientY;
+        deltaY = 0;
+        sheet.style.transition = 'none';
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        deltaY = Math.max(0, e.clientY - startY);
+        sheet.style.transform = `translateY(${deltaY}px)`;
+      });
+
+      handle.addEventListener('pointerup', () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.style.transition = '';
+        if (deltaY > 90) {
+          closeSheet();
+        } else {
+          sheet.style.transform = '';
+        }
+      });
+
+      handle.addEventListener('pointercancel', () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.style.transition = '';
+        sheet.style.transform = '';
+      });
+    });
+
+    /* 7. Helpers */
+    function setButtonLoading(btn, isLoading, text) {
+      btn.disabled = isLoading;
+      btn.innerHTML = isLoading
+        ? `<span class="spinner"></span><span>${text}</span>`
+        : `<span>${text}</span>`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('mobile-toast');
+      document.getElementById('toast-text').textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeSheet();
+    });
+
+    /* Enter in the username field advances to the password field. */
+    document.getElementById('admin-username').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('admin-password').focus();
+      }
+    });
+
+    /* 8. Initialize saved or default theme */
+    let savedTheme = 'linen';
+    try {
+      const stored = localStorage.getItem(THEME_STORAGE_KEY);
+      if (stored && THEMES[stored]) savedTheme = stored;
+    } catch (err) {
+      // Fallback to default theme
+    }
+    setTheme(savedTheme);
+  </script>
+</body>
+</html>

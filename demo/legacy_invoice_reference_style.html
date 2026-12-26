@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEGACY - Tax Invoice</title>
+<style>
+  @page { size:A4; margin:8mm; }
+  *{box-sizing:border-box}
+  body{margin:0;background:#eee;color:#111;font:10px Arial,Helvetica,sans-serif}
+  .toolbar{width:210mm;margin:12px auto;text-align:right}
+  .toolbar button{background:#333;color:#fff;border:0;padding:9px 14px;cursor:pointer}
+  .paper{width:210mm;min-height:297mm;margin:0 auto 20px;background:#fff;padding:8mm}
+  .band{display:grid;grid-template-columns:1fr 1fr 1fr;background:#b85e63;color:#fff;font-weight:bold;text-transform:uppercase;font-size:11px;padding:7px 8px}
+  .band span:nth-child(2){text-align:center}.band span:nth-child(3){text-align:right}
+  .company-row,.party-row{display:grid;grid-template-columns:1fr 1fr;border:1px solid #888;border-top:0}
+  .cell{padding:5px 7px;min-height:52px;line-height:1.3}
+  .cell+ .cell{border-left:1px solid #888}
+  .company-name{font-size:13px;font-weight:bold;margin-bottom:4px}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .meta div{padding:3px 6px;border-bottom:1px solid #aaa;min-height:21px}
+  .meta div:nth-child(odd){border-right:1px solid #aaa}
+  .meta strong{display:inline-block;min-width:78px}
+  .party-title{background:#ead0d1;font-weight:bold;padding:5px 7px;border-bottom:1px solid #888}
+  .party-row .cell{min-height:48px}
+  table.items{width:100%;border-collapse:collapse;table-layout:fixed}
+  .items th{background:#ead0d1;border:1px solid #777;padding:6px 4px;font-size:9px;text-align:center}
+  .items td{border-left:1px solid #888;border-right:1px solid #888;padding:4px 4px;vertical-align:top;font-size:9px}
+  .items tbody{height:55mm}
+  .items tbody tr{height:18px}
+  .items .desc{text-align:left}
+  .items .right{text-align:right;white-space:nowrap}
+  .items .center{text-align:center}
+  .items tfoot td{border:1px solid #777;padding:6px 5px;font-weight:bold}
+  .summary{display:grid;grid-template-columns:1fr 1fr;border:1px solid #777;border-top:0}
+  .summary>div{padding:5px 7px;min-height:34px}
+  .summary>div+div{border-left:1px solid #777}
+  .summary table{width:100%;border-collapse:collapse}
+  .summary td{padding:3px 2px}
+  .summary td:last-child{text-align:right}
+  .bottom{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid #777;border-top:0;min-height:35mm}
+  .bottom>div{padding:5px 7px;line-height:1.35}
+  .bottom>div+div{border-left:1px solid #777}
+  .bottom h4{margin:0 0 5px;font-size:10px;text-decoration:underline}
+  .signature{text-align:right;display:flex;flex-direction:column;justify-content:space-between}
+  .signature strong{margin-top:35px}
+  .footnote{padding:6px 2px;text-align:center;font-size:9px}
+  @media print{body{background:#fff}.toolbar{display:none}.paper{margin:0;width:auto;min-height:0;padding:0}}
+  @media screen and (max-width:800px){.paper{width:100%;padding:10px;overflow-x:auto}.band{font-size:9px}.items th,.items td{font-size:8px}.bottom{grid-template-columns:1fr}.bottom>div+div{border-left:0;border-top:1px solid #777}}
+</style>
+</head>
+<body>
+<div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button></div>
+<main class="paper">
+  <div class="band"><span>Original for recipient</span><span>TAX INVOICE</span><span>Duplicate for transporter</span></div>
+
+  <section class="company-row">
+    <div class="cell">
+      <div class="company-name">LEGACY CLOTHING STORE</div>
+      12, Market Road, Ahmedabad, Gujarat - 380001<br>
+      Phone: +91 98765 43210<br>
+      Email: billing@example.com<br>
+      GSTIN: 24ABCDE1234F1Z5
+    </div>
+    <div class="meta">
+      <div><strong>Invoice No.</strong> INV-2026-001</div>
+      <div><strong>Date</strong> 09-Dec-2026</div>
+      <div><strong>State</strong> Gujarat</div>
+      <div><strong>State Code</strong> 24</div>
+      <div><strong>Place of Supply</strong> Gujarat</div>
+      <div><strong>Supply Type</strong> Intra-State</div>
+      <div><strong>Payment</strong> UPI</div>
+      <div><strong>Due Date</strong> —</div>
+    </div>
+  </section>
+
+  <section class="party-row">
+    <div>
+      <div class="party-title">Billed To</div>
+      <div class="cell"><strong>Rahul Sharma</strong><br>
+        Ahmedabad, Gujarat - 380015<br>
+        Mobile: +91 91234 56789<br>
+        GSTIN: Unregistered
+      </div>
+    </div>
+    <div>
+      <div class="party-title">Shipped To</div>
+      <div class="cell"><strong>Rahul Sharma</strong><br>
+        Ahmedabad, Gujarat - 380015<br>
+        State: Gujarat (24)<br>
+        Delivery: Store Pickup
+      </div>
+    </div>
+  </section>
+
+  <table class="items">
+    <colgroup>
+      <col style="width:4%"><col style="width:28%"><col style="width:10%"><col style="width:7%">
+      <col style="width:11%"><col style="width:10%"><col style="width:8%"><col style="width:8%"><col style="width:14%">
+    </colgroup>
+    <thead><tr>
+      <th>No.</th><th>Particulars / Description</th><th>HSN</th><th>Qty</th>
+      <th>Rate (₹)</th><th>Taxable (₹)</th><th>CGST</th><th>SGST</th><th>Amount (₹)</th>
+    </tr></thead>
+    <tbody>
+      <tr><td class="center">1</td><td class="desc"><strong>Men's Cotton Shirt</strong><br>SKU: MCS-001 | Size: L | Navy Blue</td><td class="center">6205</td><td class="center">2</td><td class="right">1,200.00</td><td class="right">2,300.00</td><td class="right">2.5%<br>57.50</td><td class="right">2.5%<br>57.50</td><td class="right">2,415.00</td></tr>
+      <tr><td class="center">2</td><td class="desc"><strong>Women's Kurti</strong><br>SKU: WK-014 | Size: M | Maroon</td><td class="center">6204</td><td class="center">1</td><td class="right">1,500.00</td><td class="right">1,500.00</td><td class="right">2.5%<br>37.50</td><td class="right">2.5%<br>37.50</td><td class="right">1,575.00</td></tr>
+      <tr><td class="center">3</td><td class="desc"><strong>Denim Jeans</strong><br>SKU: DJ-022 | Size: 32 | Dark Blue</td><td class="center">6203</td><td class="center">1</td><td class="right">1,800.00</td><td class="right">1,700.00</td><td class="right">2.5%<br>42.50</td><td class="right">2.5%<br>42.50</td><td class="right">1,785.00</td></tr>
+      <tr><td class="center">4</td><td class="desc"><strong>Kids T-Shirt</strong><br>SKU: KT-008 | Size: 8Y | White</td><td class="center">6109</td><td class="center">2</td><td class="right">450.00</td><td class="right">900.00</td><td class="right">2.5%<br>22.50</td><td class="right">2.5%<br>22.50</td><td class="right">945.00</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="3">Total</td><td class="center">6</td><td></td><td class="right">6,400.00</td><td class="right">160.00</td><td class="right">160.00</td><td class="right">6,720.00</td></tr></tfoot>
+  </table>
+
+  <section class="summary">
+    <div><strong>Amount in Words</strong><br>Rupees Six Thousand Seven Hundred Twenty Only.</div>
+    <div><table>
+      <tr><td>Gross Amount</td><td>₹6,400.00</td></tr>
+      <tr><td>Discount</td><td>− ₹200.00</td></tr>
+      <tr><td>Taxable Value</td><td>₹6,200.00</td></tr>
+      <tr><td>CGST Total</td><td>₹155.00</td></tr>
+      <tr><td>SGST Total</td><td>₹155.00</td></tr>
+      <tr><td><strong>Grand Total</strong></td><td><strong>₹6,510.00</strong></td></tr>
+    </table></div>
+  </section>
+
+  <section class="bottom">
+    <div><h4>Terms & Conditions</h4>
+      1. Please retain this invoice for returns or exchanges.<br>
+      2. Goods are subject to the store's return policy.<br>
+      3. Verify items and invoice details at the time of purchase.
+    </div>
+    <div><h4>Payment / Bank Details</h4>
+      Payment Mode: UPI<br>
+      Transaction Ref: UPI-DEMO-001<br>
+      Amount Received: ₹6,510.00<br>
+      Balance Due: ₹0.00
+    </div>
+    <div class="signature">
+      <div>For <strong>LEGACY CLOTHING STORE</strong></div>
+      <strong>Authorized Signatory</strong>
+    </div>
+  </section>
+  <div class="footnote">Thank you for your business.</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,2 @@
+- User is based in India and expects implementation/output tailored to the Indian context (₹ currency formatting, Indian numbering/lakh–crore, Indian GST rules, GSTIN state codes). Confidence: 0.85
+- User wants UX patterns aligned with market-leading POS apps (Square, Lightspeed) — unified search/create field, inline new item creation, no context switching, clear required-field indicators. Confidence: 0.9

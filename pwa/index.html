@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+
+  <title>Legacy Billing India</title>
+  <meta name="description" content="Clothing store POS — billing, stock, purchases, expenses and reports.">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2C221E">
+
+  <!-- iOS home-screen / standalone (iOS ignores manifest display for classic A2HS) -->
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Legacy">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Android/Chrome extras -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="mask-icon" href="icons/icon-192.png" color="#2C221E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-root" aria-live="polite"></div>
+  <div id="toast" class="toast" role="status" aria-hidden="true"></div>
+
+  <noscript>
+    <div style="padding:40px 24px;font-family:Georgia,serif;text-align:center">
+      <h1>Legacy Billing India</h1>
+      <p>This app needs JavaScript enabled to run.</p>
+    </div>
+  </noscript>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

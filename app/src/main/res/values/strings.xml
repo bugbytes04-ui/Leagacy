@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Legacy Billing India</string>
+    <string name="starting_legacy">Starting Legacy&#8230;</string>
+    <string name="startup_error">Legacy could not start. Reopen the app and try again.</string>
+</resources>
