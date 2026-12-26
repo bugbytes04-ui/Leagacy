@@ -15,7 +15,7 @@
   const fmtDate = (s) => { const [y, m, d] = s.split('-'); return `${d} ${MON[+m - 1]} ${y}`; };
   const fmtDateShort = (s) => { const [, m, d] = s.split('-'); return `${d} ${MON[+m - 1]}`; };
   const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
-  const num = (v) => { const n = parseFloat(String(v).replace(/,/g, '')); return Number.isFinite(n) ? n : 0; };
+  const toNum = (v) => { const n = parseFloat(String(v).replace(/,/g, '')); return Number.isFinite(n) ? n : 0; };
 
   function money(n) {
     if (n == null || !Number.isFinite(n)) return '—';
@@ -59,7 +59,7 @@
     invoices: [],
     purchases: [],
     expenses: [],
-    store: { name: 'M.K. Clothing Store', gstin: '', address: '', phone: '' },
+    store: { name: 'Legacy Store', gstin: '', address: '', phone: '' },
     session: null,
     lastUser: ''
   });
@@ -68,7 +68,17 @@
   function loadDB() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) return Object.assign(DEFAULTS(), JSON.parse(raw));
+      if (raw) {
+        const d = Object.assign(DEFAULTS(), JSON.parse(raw));
+        // Strip old demo placeholder store data from earlier builds.
+        if (d.store && d.store.name === 'M.K. Clothing Store') {
+          d.store.name = 'Legacy Store';
+          if (d.store.address === '12 Market Road, Bhopal') d.store.address = '';
+          if (d.store.phone === '9876543210') d.store.phone = '';
+          if (d.store.gstin === '22AAAAA0000A1Z5') d.store.gstin = '';
+        }
+        return d;
+      }
     } catch (e) { /* corrupted storage → fresh */ }
     return DEFAULTS();
   }
@@ -688,8 +698,8 @@
     d.customerName = v('ivName');
     d.customerPhone = v('ivPhone');
     d.date = v('ivDate') || todayISO();
-    d.taxPercent = Math.max(0, num(v('ivTax')));
-    d.invoiceDiscount = Math.max(0, num(v('ivDisc')));
+    d.taxPercent = Math.max(0, toNum(v('ivTax')));
+    d.invoiceDiscount = Math.max(0, toNum(v('ivDisc')));
     d.form = { item: v('fItem'), brand: v('fBrand'), size: v('fSize'), qty: v('fQty'), price: v('fPrice'), disc: v('fDisc') };
   }
 
@@ -698,8 +708,8 @@
     const d = ui.draft;
     const item = d.form.item.trim();
     const qty = parseInt(d.form.qty, 10);
-    const price = num(d.form.price);
-    const disc = Math.max(0, num(d.form.disc));
+    const price = toNum(d.form.price);
+    const disc = Math.max(0, toNum(d.form.disc));
     if (!item) { toast('Enter an item name'); ui.focusId = 'fItem'; renderBillingNew(); focusAfterRender(); return; }
     if (!Number.isFinite(qty) || qty < 1) { toast('Quantity must be at least 1'); return; }
     if (price < 0) { toast('Price cannot be negative'); return; }
@@ -747,64 +757,225 @@
     location.hash = `#/bill/${inv.id}`;
   }
 
-  /* ================= screen: receipt ================= */
+  /* ================= A4 tax invoice (mirrors Android InvoiceHtml.kt) ================= */
+  function num(v) {
+    if (!Number.isFinite(v)) v = 0;
+    const neg = v < 0;
+    const [i, d] = Math.abs(v).toFixed(2).split('.');
+    let last3 = i.slice(-3);
+    const rest = i.slice(0, -3);
+    if (rest) last3 = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + last3;
+    return (neg ? '-' : '') + last3 + '.' + d;
+  }
+  function fmtPct(v) {
+    return Number.isInteger(v) ? v + '%' : v.toFixed(1) + '%';
+  }
+  function invoiceNumber(iv) {
+    const year = (iv.date || '0000').slice(0, 4);
+    return `INV-${year}-${String(iv.id).padStart(3, '0')}`;
+  }
+  function stateName(code) {
+    const map = {
+      '01': 'Jammu & Kashmir', '02': 'Himachal Pradesh', '03': 'Punjab', '04': 'Chandigarh',
+      '05': 'Uttarakhand', '06': 'Haryana', '07': 'Delhi', '08': 'Rajasthan', '09': 'Uttar Pradesh',
+      '10': 'Bihar', '11': 'Sikkim', '12': 'Arunachal Pradesh', '13': 'Nagaland', '14': 'Manipur',
+      '15': 'Mizoram', '16': 'Tripura', '17': 'Meghalaya', '18': 'Assam', '19': 'West Bengal',
+      '20': 'Jharkhand', '21': 'Odisha', '22': 'Chhattisgarh', '23': 'Madhya Pradesh', '24': 'Gujarat',
+      '26': 'Dadra & Nagar Haveli and Daman & Diu', '27': 'Maharashtra', '29': 'Karnataka', '30': 'Goa',
+      '31': 'Lakshadweep', '32': 'Kerala', '33': 'Tamil Nadu', '34': 'Puducherry',
+      '35': 'Andaman & Nicobar Islands', '36': 'Telangana', '37': 'Andhra Pradesh', '38': 'Ladakh',
+      '97': 'Other Territory'
+    };
+    return map[code] || '—';
+  }
+
+  const ONES = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+    'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+    'Seventeen', 'Eighteen', 'Nineteen'];
+  const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+  function twoDigit(n) {
+    return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES[n % 10] : '');
+  }
+  function twoOrThree(n) {
+    return n >= 100
+      ? ONES[Math.floor(n / 100)] + ' Hundred' + (n % 100 > 0 ? ' ' + twoDigit(n % 100) : '')
+      : twoDigit(n);
+  }
+  function inWords(n) {
+    if (n === 0) return 'Zero';
+    let sb = '';
+    const crore = Math.floor(n / 10000000);
+    const lakh = Math.floor((n % 10000000) / 100000);
+    const thousand = Math.floor((n % 100000) / 1000);
+    const rest = n % 1000;
+    if (crore > 0) sb += inWords(crore) + ' Crore ';
+    if (lakh > 0) sb += twoOrThree(lakh) + ' Lakh ';
+    if (thousand > 0) sb += twoOrThree(thousand) + ' Thousand ';
+    if (rest > 0) sb += twoOrThree(rest);
+    return sb.trim().replace(/ +/g, ' ');
+  }
+  function amountInWords(amount) {
+    let rupees = Math.floor(amount);
+    let paise = Math.round((amount - rupees) * 100);
+    if (paise >= 100) { paise -= 100; rupees += 1; }
+    let words = 'Rupees ' + (rupees === 0 ? 'Zero' : inWords(rupees));
+    if (paise > 0) words += ' and ' + inWords(paise) + ' Paise';
+    return words + ' Only.';
+  }
+
   function renderReceipt(id) {
     const iv = db.invoices.find((x) => x.id === id);
     if (!iv) { location.hash = '#/billing'; return; }
     const s = db.store;
-    const t = invoiceTotalsFromSaved(iv);
+    const lines = iv.lines || [];
+    const invoiceNo = invoiceNumber(iv);
+    const date = fmtDate(iv.date);
+    const gstin = iv.sellerGstin || s.gstin || '';
+    const stateCode = gstin.slice(0, 2);
+    const state = stateName(stateCode);
+    const taxPct = iv.taxPercent || 0;
 
-    const rows = (iv.lines || []).map((l) => `
-      <tr>
-        <td>${esc(l.product)}<br><span class="small muted">× ${l.quantity} @ ${money(l.unitPrice)}${l.discount ? ` · disc ${money(l.discount)}` : ''}</span></td>
-        <td class="num">${money(l.quantity * l.unitPrice - l.discount)}</td>
-      </tr>`).join('');
+    const gross = lines.reduce((a, l) => a + l.quantity * l.unitPrice, 0);
+    const lineDiscs = lines.reduce((a, l) => a + (l.discount || 0), 0);
+    const totalDisc = lineDiscs + (iv.discount || 0);
+    const taxable = Math.max(0, gross - totalDisc);
+    const grand = iv.totalAmount;
+    const roundOff = iv.roundOff || 0;
+    const gstTotal = grand - taxable - roundOff;
+    const cgst = gstTotal / 2;
+    const sgst = cgst;
+    const lineCgstPct = taxPct / 2;
+
+    const rows = lines.map((line, idx) => {
+      const lineTaxable = line.quantity * line.unitPrice - (line.discount || 0);
+      const lineCgst = lineTaxable * taxPct / 200;
+      const lineAmount = lineTaxable + lineCgst * 2;
+      return `
+        <tr>
+          <td class="center">${idx + 1}</td>
+          <td class="desc"><strong>${esc(line.product)}</strong></td>
+          <td class="center">${line.quantity}</td>
+          <td class="right">${num(line.unitPrice)}</td>
+          <td class="right">${num(lineTaxable)}</td>
+          <td class="right">${line.discount > 0 ? '− ' + num(line.discount) : num(0)}</td>
+          <td class="right">${fmtPct(lineCgstPct)}<br>${num(lineCgst)}</td>
+          <td class="right">${fmtPct(lineCgstPct)}<br>${num(lineCgst)}</td>
+          <td class="right">${num(lineAmount)}</td>
+        </tr>`;
+    }).join('');
+
+    const totalQty = lines.reduce((a, l) => a + l.quantity, 0);
+    const received = iv.paid ? grand : 0;
+    const balance = grand - received;
+    const payStatus = iv.paid ? 'Paid' : 'Unpaid';
+    const storeName = esc(s.name || 'Legacy Store');
+    const customer = esc(iv.customerName || 'Walk-in Customer');
 
     const content = `
-      ${subhead(`Bill #${iv.id}`, '#/billing')}
-      <div class="receipt">
-        <div class="r-store">
-          <div class="rs-name">${esc(s.name || 'Legacy Store')}</div>
-          <div class="small muted">${esc(s.address || '')}${s.address && s.phone ? ' · ' : ''}${esc(s.phone || '')}</div>
-          ${s.gstin ? `<div class="small muted">GSTIN: ${esc(s.gstin)}</div>` : ''}
-        </div>
-        <table>
-          <tr><td class="small muted">Invoice</td><td class="num small">#${iv.id}</td></tr>
-          <tr><td class="small muted">Date</td><td class="num small">${fmtDate(iv.date)}</td></tr>
-          <tr><td class="small muted">Customer</td><td class="num small">${esc(iv.customerName || 'Walk-in')}${iv.customerPhone ? '<br>' + esc(iv.customerPhone) : ''}</td></tr>
-        </table>
-        <div class="divider"></div>
-        <table>
-          <thead><tr><th>Item</th><th class="num">Amount</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-        <div class="totals">
-          <div class="t-row"><span>Subtotal</span><span>${money(t.sub)}</span></div>
-          <div class="t-row"><span>Discount</span><span>− ${money(iv.discount || 0)}</span></div>
-          <div class="t-row"><span>GST (${iv.taxPercent}%)</span><span>${money(t.gst)}</span></div>
-          <div class="t-row"><span>Round off</span><span>${(iv.roundOff || 0) >= 0 ? '+ ' : '− '}${money(Math.abs(iv.roundOff || 0))}</span></div>
-          <div class="t-row grand"><span>Total</span><span>${money(iv.totalAmount)}</span></div>
-        </div>
-        <div class="divider"></div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-          <span class="small muted">${esc(iv.paymentMethod || 'Cash')}</span>
-          <span class="badge ${iv.paid ? 'paid' : 'unpaid'}">${iv.paid ? 'Paid' : 'Unpaid'}</span>
-        </div>
+      ${subhead('Tax Invoice', '#/billing')}
+      <div class="a4-toolbar">
+        <button class="btn ghost" data-act="print">🖨 Print A4</button>
+        ${iv.paid ? '' : `<button class="btn" data-act="mark-paid" data-id="${iv.id}">Mark Paid</button>`}
       </div>
 
-      <div style="display:flex;gap:10px;margin-top:14px">
-        <button class="btn ghost" style="flex:1" data-act="print">🖨 Print</button>
-        ${iv.paid ? '' : `<button class="btn" style="flex:1" data-act="mark-paid" data-id="${iv.id}">Mark Paid</button>`}
-      </div>`;
+      <main class="a4-paper">
+        <div class="band"><span>Original for recipient</span><span>TAX INVOICE</span><span>Duplicate for transporter</span></div>
+
+        <section class="company-row">
+          <div class="a4-cell">
+            <div class="company-name">${storeName}</div>
+            ${s.address ? esc(s.address).replace(/\n/g, '<br>') + '<br>' : ''}
+            ${s.phone ? 'Phone: ' + esc(s.phone) + '<br>' : ''}
+            GSTIN: ${esc(gstin || 'Unregistered')}
+          </div>
+          <div class="a4-meta">
+            <div><strong>Invoice No.</strong> ${invoiceNo}</div>
+            <div><strong>Date</strong> ${date}</div>
+            <div><strong>State</strong> ${esc(state)}</div>
+            <div><strong>State Code</strong> ${esc(stateCode || '—')}</div>
+            <div><strong>Place of Supply</strong> ${esc(state)}</div>
+            <div><strong>Supply Type</strong> Intra-State</div>
+            <div><strong>Payment</strong> ${esc(iv.paymentMethod || 'Cash')}</div>
+            <div><strong>Status</strong> ${payStatus}</div>
+          </div>
+        </section>
+
+        <section class="party-row">
+          <div>
+            <div class="party-title">Billed To</div>
+            <div class="a4-cell"><strong>${customer}</strong><br>
+              ${iv.customerPhone ? 'Mobile: +91 ' + esc(iv.customerPhone) + '<br>' : ''}
+              GSTIN: Unregistered
+            </div>
+          </div>
+          <div>
+            <div class="party-title">Shipped To</div>
+            <div class="a4-cell"><strong>${customer}</strong><br>
+              ${iv.customerPhone ? 'Mobile: +91 ' + esc(iv.customerPhone) + '<br>' : ''}
+              State: ${esc(state)} (${esc(stateCode || '—')})<br>
+              Delivery: Store Pickup
+            </div>
+          </div>
+        </section>
+
+        <div class="items-scroll">
+          <table class="items">
+            <colgroup>
+              <col style="width:5%"><col style="width:29%"><col style="width:8%"><col style="width:11%">
+              <col style="width:12%"><col style="width:11%"><col style="width:10%"><col style="width:10%"><col style="width:14%">
+            </colgroup>
+            <thead><tr>
+              <th>No.</th><th>Particulars / Description</th><th>Qty</th>
+              <th>Rate (₹)</th><th>Taxable (₹)</th><th>Discount (₹)</th><th>CGST</th><th>SGST</th><th>Amount (₹)</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+            <tfoot><tr>
+              <td colspan="3">Total</td>
+              <td class="center">${totalQty}</td>
+              <td class="right">${num(gross)}</td>
+              <td class="right">${totalDisc > 0 ? '− ' + num(totalDisc) : num(0)}</td>
+              <td class="right">${num(cgst)}</td>
+              <td class="right">${num(sgst)}</td>
+              <td class="right">${num(grand)}</td>
+            </tr></tfoot>
+          </table>
+        </div>
+
+        <section class="a4-summary">
+          <div><strong>Amount in Words</strong><br>${esc(amountInWords(grand))}</div>
+          <div><table>
+            <tr><td>Gross Amount</td><td>₹${num(gross)}</td></tr>
+            <tr><td>Discount</td><td>${totalDisc > 0 ? '− ₹' + num(totalDisc) : '₹' + num(0)}</td></tr>
+            <tr><td>Taxable Value</td><td>₹${num(taxable)}</td></tr>
+            <tr><td>CGST Total</td><td>₹${num(cgst)}</td></tr>
+            <tr><td>SGST Total</td><td>₹${num(sgst)}</td></tr>
+            ${Math.abs(roundOff) >= 0.005 ? `<tr><td>Round Off</td><td>${roundOff > 0 ? '+' : '−'} ₹${num(Math.abs(roundOff))}</td></tr>` : ''}
+            <tr><td><strong>Grand Total</strong></td><td><strong>₹${num(grand)}</strong></td></tr>
+          </table></div>
+        </section>
+
+        <section class="a4-bottom">
+          <div><h4>Terms &amp; Conditions</h4>
+            1. Please retain this invoice for returns or exchanges.<br>
+            2. Goods are subject to the store's return policy.<br>
+            3. Verify items and invoice details at the time of purchase.
+          </div>
+          <div><h4>Payment Details</h4>
+            Payment Mode: ${esc(iv.paymentMethod || 'Cash')}<br>
+            Invoice No: ${invoiceNo}<br>
+            Amount Received: ₹${num(received)}<br>
+            <span class="${iv.paid ? '' : 'a4-unpaid'}">Balance Due: ₹${num(balance)}</span>
+          </div>
+          <div class="a4-signature">
+            <div>For <strong>${storeName}</strong></div>
+            <strong>Authorized Signatory</strong>
+          </div>
+        </section>
+        <div class="a4-footnote">Thank you for your business.</div>
+      </main>`;
 
     $('#app').innerHTML = shell('#/billing', content);
-  }
-
-  function invoiceTotalsFromSaved(iv) {
-    const sub = (iv.lines || []).reduce((s, l) => s + l.quantity * l.unitPrice - (l.discount || 0), 0);
-    const taxable = Math.max(0, sub - (iv.discount || 0));
-    const gst = taxable * (iv.taxPercent || 0) / 100;
-    return { sub: round2(sub), gst: round2(gst) };
   }
 
   /* ================= screen: purchase ================= */
@@ -881,7 +1052,7 @@
   function bindPurchaseForm() {
     const ids = ['pRate', 'pQty', 'pDisc'];
     const calc = () => {
-      const total = Math.max(0, num($('#pRate').value) * parseInt($('#pQty').value || '0', 10) - num($('#pDisc').value));
+      const total = Math.max(0, toNum($('#pRate').value) * parseInt($('#pQty').value || '0', 10) - toNum($('#pDisc').value));
       $('#pTotal').textContent = money(round2(total));
     };
     ids.forEach((id) => {
@@ -897,8 +1068,8 @@
     const v = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
     const item = v('pItem').trim();
     const qty = parseInt(v('pQty'), 10);
-    const rate = num(v('pRate'));
-    const disc = Math.max(0, num(v('pDisc')));
+    const rate = toNum(v('pRate'));
+    const disc = Math.max(0, toNum(v('pDisc')));
     if (!item) { toast('Enter an item name'); return; }
     if (!Number.isFinite(qty) || qty < 1) { toast('Quantity must be at least 1'); return; }
     if (rate <= 0) { toast('Enter a purchase rate'); return; }
@@ -1026,7 +1197,7 @@
   function saveExpense() {
     const v = (id) => { const el = document.getElementById(id); return el ? el.value : ''; };
     const title = v('eTitle').trim();
-    const amount = num(v('eAmount'));
+    const amount = toNum(v('eAmount'));
     if (!title) { toast('Enter a title'); return; }
     if (amount <= 0) { toast('Enter an amount'); return; }
     db.expenses.push({
@@ -1442,9 +1613,6 @@
     db.purchases = purchases;
     db.invoices = invoices;
     db.expenses = expenses;
-    if (db.store.name === DEFAULTS().store.name) {
-      db.store = { name: 'M.K. Clothing Store', gstin: '22AAAAA0000A1Z5', address: '12 Market Road, Bhopal', phone: '9876543210' };
-    }
   }
 
   /* ================= router ============================== */

@@ -1,5 +1,5 @@
 /* Legacy PWA service worker — offline-first app shell. */
-const VERSION = 'legacy-pwa-v1';
+const VERSION = 'legacy-pwa-v2';
 const SHELL = [
   './',
   './index.html',
